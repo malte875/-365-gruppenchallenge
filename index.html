@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1425"><title>365 · Die Gruppenchallenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script><script src="tasks.js"></script>
+</head>
+<body>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="brand-mark">365</div><p class="eyebrow">DIE GRUPPENCHALLENGE</p>
+    <h1>Ein Jahr.<br><span>Ein Team.</span></h1>
+    <p class="muted">Deine persönliche Challenge – nur in diesem Browser gespeichert.</p>
+    <div class="field"><label for="authName">Dein Anzeigename</label><input id="authName" maxlength="32" placeholder="Dein Name"></div>
+    <div class="auth-actions"><button class="btn primary" id="localStartBtn">Challenge starten</button></div>
+    <p id="authMessage" class="message" aria-live="polite"></p>
+    <p class="tiny">Kein Konto, keine E-Mail und keine Datenbank. Deine Daten bleiben auf diesem Gerät und sind für andere Personen nicht sichtbar.</p>
+  </div>
+</div>
+<div id="app" hidden>
+<header class="topbar">
+  <div class="top-inner"><div class="brand"><div class="brand-mark small-mark">365</div><div><strong>GRUPPENCHALLENGE</strong><small>Gemeinsam dranbleiben</small></div></div>
+    <div class="top-actions"><span id="connectionBadge" class="connection">LOKAL · PRIVAT</span><span id="userLabel" class="user-label"></span><button class="icon-btn" id="themeBtn" title="Farbschema wechseln">◐</button><button class="btn secondary small" id="logoutBtn">Abmelden</button></div>
+  </div>
+  <nav class="nav"><button class="nav-btn active" data-tab="today">Heute</button><button class="nav-btn" data-tab="group">Gruppe</button><button class="nav-btn" data-tab="wheel">Glücksrad</button><button class="nav-btn" data-tab="history">Strafhistorie</button><button class="nav-btn" data-tab="calendar">Kalender</button><button class="nav-btn admin-only" data-tab="admin" hidden>Admin</button></nav>
+</header>
+<main class="container">
+  <div id="demoNotice" class="notice warning" hidden><strong>Demo-Modus:</strong> Deine Daten werden nur in diesem Browser gespeichert. Andere Personen sehen sie nicht.</div>
+  <section class="tab-panel active" id="tab-today">
+    <div class="hero"><div><p class="eyebrow">DEIN CHALLENGE-TAG</p><h1>Mach deinen<br><span>Fortschritt sichtbar.</span></h1><p class="muted" id="dateLabel"></p></div><div class="year-pill"><strong id="dayLabel">TAG 1 / 365</strong><span>Challenge-Jahr</span></div></div>
+    <div class="today-grid">
+      <article class="card main-card"><div class="card-top"><span class="eyebrow">HEUTIGES ZIEL</span><span id="statusPill" class="status-pill neutral">Noch offen</span></div>
+        <div class="target-number" id="targetNumber">1</div><div class="target-caption">Liegestütz-Ziel laut Tagesreihe</div>
+        <div class="safety-note">Das ist ein Challenge-Zählwert, keine Trainingsvorgabe. Passe dein Ziel an, mache Pausen und höre bei Beschwerden auf. Du musst nichts nachholen.</div>
+        <div class="button-row"><button class="btn primary" id="doneBtn">✓ Heute geschafft</button><button class="btn secondary" id="restBtn">Pause eintragen</button><button class="btn danger-ghost" id="missBtn">Tag als verpasst markieren</button></div>
+        <p id="todayMessage" class="message" aria-live="polite"></p>
+      </article>
+      <aside class="stats-stack"><article class="card stat-card"><span>Geschaffte Tage</span><strong id="doneStat">0</strong><small>von 365</small></article><article class="card stat-card"><span>Aktuelle Serie</span><strong id="streakStat">0</strong><small>Tage in Folge</small></article><article class="card stat-card"><span>Fortschritt</span><strong id="progressStat">0%</strong><div class="progress"><i id="progressBar"></i></div></article></aside>
+    </div>
+    <div class="below-grid"><article class="card"><div class="section-heading"><div><p class="eyebrow">DEIN STATUS</p><h2>So läuft's gerade</h2></div><span class="subtle-tag">365 TAGE</span></div><div id="myMiniCalendar" class="mini-calendar"></div></article>
+      <article class="card"><div class="section-heading"><div><p class="eyebrow">OFFENE TICKETS</p><h2>Deine nächsten Schritte</h2></div><button class="text-btn" data-goto="history">Alle ansehen →</button></div><div id="openTicketsSummary" class="ticket-summary"></div></article></div>
+  </section>
+  <section class="tab-panel" id="tab-group">
+    <div class="page-heading"><p class="eyebrow">ALLE ZUSAMMEN</p><h1>Gruppenübersicht</h1><p class="muted">Fortschritt und Challenge-Status der Gruppe.</p></div>
+    <div class="card"><div class="section-heading"><h2>TEILNEHMER</h2><span id="memberCount" class="subtle-tag">0 PERSONEN</span></div><div id="membersList" class="members-list"></div></div>
+  </section>
+  <section class="tab-panel" id="tab-wheel">
+    <div class="page-heading"><p class="eyebrow">NUR BEI EINEM VERPASSTEN TAG</p><h1>Das Glücksrad</h1><p class="muted">Jedes offene Straf-Ticket hat einen eigenen Dreh. Eine gezogene Aufgabe wird für die ganze Gruppe gesperrt.</p></div>
+    <div class="wheel-layout"><article class="card wheel-card"><div class="wheel-stage"><div class="wheel-pointer"></div><canvas id="wheelCanvas" width="640" height="640" aria-label="Glücksrad"></canvas></div><div id="wheelPrompt" class="wheel-prompt">Wähle rechts ein offenes Ticket.</div><button class="btn primary wide" id="spinBtn" disabled>Glücksrad drehen</button><p class="tiny center">Wenn eine Stufe leer ist, wird automatisch die nächstniedrigere Stufe genutzt.</p><div id="spinResult" class="spin-result" aria-live="polite"></div></article>
+      <aside class="card wheel-side"><div class="section-heading"><h2>OFFENE STRAF-TICKETS</h2><span class="subtle-tag" id="ticketCount">0 OFFEN</span></div><div id="ticketList" class="ticket-list"></div><div class="divider"></div><div class="section-heading"><h2>POOL-ÜBERSICHT</h2></div><div id="poolOverview" class="pool-overview"></div></aside></div>
+  </section>
+  <section class="tab-panel" id="tab-history">
+    <div class="page-heading"><p class="eyebrow">NACHVOLLZIEHBAR</p><h1>Strafhistorie</h1><p class="muted">Jeder verpasste Tag hat ein eigenes Ticket. Bereits gezogene Aufgaben bleiben global verbraucht.</p></div>
+    <div class="card"><div class="section-heading"><h2>MEINE TICKETS</h2><span id="historyCount" class="subtle-tag">0 EINTRÄGE</span></div><div id="myTicketHistory" class="history-list"></div></div>
+    <div class="card spacer-card"><div class="section-heading"><h2>GLOBAL VERBRAUCHTE AUFGABEN</h2><span id="usedCount" class="subtle-tag">0 / 365</span></div><div id="usedTasks" class="used-tasks"></div></div>
+  </section>
+  <section class="tab-panel" id="tab-calendar">
+    <div class="page-heading"><p class="eyebrow">DEIN JAHR IM ÜBERBLICK</p><h1>Kalender</h1><p class="muted">Geschafft, Pause und verpasste Tage bleiben nachvollziehbar markiert.</p></div>
+    <div class="card"><div class="calendar-head"><button class="btn secondary small" id="prevMonth">←</button><h2 id="monthTitle">Januar</h2><button class="btn secondary small" id="nextMonth">→</button></div><div class="calendar-grid" id="monthCalendar"></div><div class="legend"><span><i class="dot done-dot"></i>Geschafft</span><span><i class="dot rest-dot"></i>Pause</span><span><i class="dot missed-dot"></i>Verpasst</span><span><i class="dot future-dot"></i>Bevorstehend</span></div></div>
+  </section>
+  <section class="tab-panel" id="tab-admin">
+    <div class="page-heading"><p class="eyebrow">NUR FÜR ADMIN</p><h1>Verwaltung</h1><p class="muted">Teilnehmer-Stufen und Startdatum verwalten.</p></div>
+    <div class="card"><div class="section-heading"><h2>CHALLENGE-EINSTELLUNGEN</h2></div><div class="admin-form"><div class="field"><label for="adminStart">Startdatum</label><input type="date" id="adminStart"></div><button class="btn primary" id="saveStart">Startdatum speichern</button></div><p class="tiny" id="adminMessage"></p></div>
+    <div class="card"><div class="section-heading"><h2>SCHWIERIGKEITSSTUFEN</h2><span class="subtle-tag">ADMIN</span></div><p class="muted small-copy">Die Stufe bestimmt die Ausgangsstufe für jedes neue Straf-Ticket. Ist sie leer, zieht das Rad automatisch aus der nächstniedrigeren Stufe.</p><div id="adminMembers" class="admin-members"></div></div>
+    <div class="card"><div class="section-heading"><h2>DATEN-SICHERUNG</h2></div><button id="exportBtn" class="btn secondary">JSON-Backup herunterladen</button><p class="tiny">Die Sicherung enthält Challenge-Daten und Gruppennamen, aber keine Passwörter.</p></div>
+  </section>
+  <footer>365 · Eine Gruppen-Challenge mit Pausen, Fairness und sicheren Aufgaben.</footer>
+</main>
+</div>
+<script src="app.js"></script>
+</body></html>
