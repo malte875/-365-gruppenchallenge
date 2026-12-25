@@ -1,4 +1,4 @@
-// Diese Version verwendet keine Online-Verbindung oder Datenbank.
+Diese Version verwendet keine Online-Verbindung oder Datenbank.
 window.CHALLENGE_CONFIG = {};
 SUPABASE_URL: "https://jjvgupnwwxaldhucajpq.supabase.co/rest/v1/",
 
