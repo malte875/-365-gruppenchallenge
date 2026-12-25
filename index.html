@@ -13,13 +13,31 @@
 <body>
 <div id="authScreen" class="auth-screen">
   <div class="auth-card">
-    <div class="brand-mark">365</div><p class="eyebrow">DIE GRUPPENCHALLENGE</p>
+    <div class="brand-mark">365</div>
+    <p class="eyebrow">DIE GRUPPENCHALLENGE</p>
     <h1>Ein Jahr.<br><span>Ein Team.</span></h1>
-    <p class="muted">Deine persönliche Challenge – nur in diesem Browser gespeichert.</p>
-    <div class="field"><label for="authName">Dein Anzeigename</label><input id="authName" maxlength="32" placeholder="Dein Name"></div>
-    <div class="auth-actions"><button class="btn primary" id="localStartBtn">Challenge starten</button></div>
+    <p class="muted">Gemeinsame Online-Challenge mit deinem Team.</p>
+
+    <div class="field">
+      <label for="authName">Anzeigename</label>
+      <input id="authName" maxlength="32" placeholder="Dein Name">
+    </div>
+    <div class="field">
+      <label for="authEmail">E-Mail</label>
+      <input id="authEmail" type="email" placeholder="name@email.com">
+    </div>
+    <div class="field">
+      <label for="authPassword">Passwort (mind. 6 Zeichen)</label>
+      <input id="authPassword" type="password" placeholder="••••••••">
+    </div>
+
+    <div class="auth-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn primary" id="signupBtn">Registrieren</button>
+      <button class="btn secondary" id="loginBtn">Anmelden</button>
+    </div>
+
     <p id="authMessage" class="message" aria-live="polite"></p>
-    <p class="tiny">Kein Konto, keine E-Mail und keine Datenbank. Deine Daten bleiben auf diesem Gerät und sind für andere Personen nicht sichtbar.</p>
+    <p class="tiny">Jeder Teilnehmer braucht ein eigenes Konto. Die Daten werden über Supabase synchronisiert.</p>
   </div>
 </div>
 <div id="app" hidden>
