@@ -69,7 +69,9 @@ function exportBackup(){const data={settings,profiles:profiles.map(p=>({id:p.id,
 function go(tab){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.toggle('active',x.id==='tab-'+tab));if(tab==='wheel')renderWheel()}
 // UI events
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>go(b.dataset.tab));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
-$('localStartBtn').onclick=startLocal;$('logoutBtn').onclick=logout;$('doneBtn').onclick=()=>setEntry('done');$('restBtn').onclick=()=>setEntry('rest');$('missBtn').onclick=()=>setEntry('missed');$('spinBtn').onclick=()=>activeTicket&&spin(activeTicket);$('saveStart').onclick=()=>setStart($('adminStart').value);$('exportBtn').onclick=exportBackup;$('prevMonth').onclick=()=>{calendarMonth--;renderCalendar()};$('nextMonth').onclick=()=>{calendarMonth++;renderCalendar()};$('themeBtn').onclick=()=>document.body.classList.toggle('light-mode');
+$('signupBtn').onclick=()=>auth('signup');
+$('loginBtn').onclick=()=>auth('login');
+$('logoutBtn').onclick=logout;$('doneBtn').onclick=()=>setEntry('done');$('restBtn').onclick=()=>setEntry('rest');$('missBtn').onclick=()=>setEntry('missed');$('spinBtn').onclick=()=>activeTicket&&spin(activeTicket);$('saveStart').onclick=()=>setStart($('adminStart').value);$('exportBtn').onclick=exportBackup;$('prevMonth').onclick=()=>{calendarMonth--;renderCalendar()};$('nextMonth').onclick=()=>{calendarMonth++;renderCalendar()};$('themeBtn').onclick=()=>document.body.classList.toggle('light-mode');
 document.addEventListener('click',e=>{const st=e.target.closest('[data-select-ticket],[data-wheel-ticket]');if(st){activeTicket=st.dataset.selectTicket||st.dataset.wheelTicket;$('spinResult').innerHTML='';go('wheel');renderWheel();return}const complete=e.target.closest('[data-complete-ticket]');if(complete)completeTicket(complete.dataset.completeTicket)});
 document.addEventListener('change',e=>{if(e.target.matches('[data-tier-user]'))setTier(e.target.dataset.tierUser,e.target.value)});
 // startup
