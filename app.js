@@ -73,5 +73,24 @@ $('localStartBtn').onclick=startLocal;$('logoutBtn').onclick=logout;$('doneBtn')
 document.addEventListener('click',e=>{const st=e.target.closest('[data-select-ticket],[data-wheel-ticket]');if(st){activeTicket=st.dataset.selectTicket||st.dataset.wheelTicket;$('spinResult').innerHTML='';go('wheel');renderWheel();return}const complete=e.target.closest('[data-complete-ticket]');if(complete)completeTicket(complete.dataset.completeTicket)});
 document.addEventListener('change',e=>{if(e.target.matches('[data-tier-user]'))setTier(e.target.dataset.tierUser,e.target.value)});
 // startup
-(()=>{try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(saved.users?.length){demoLoad();profile=profiles[0];showApp()}else showAuth()}catch(e){showAuth()}})();
+(async () => {
+  try {
+    await connect();
+    if (mode === 'online') return;
+  } catch (e) {
+    console.warn('Online-Verbindung fehlgeschlagen:', e);
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (saved.users?.length) {
+      demoLoad();
+      profile = profiles[0];
+      showApp();
+    } else {
+      showAuth();
+    }
+  } catch (e) {
+    showAuth();
+  }
+})();
 })();
