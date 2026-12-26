@@ -41,19 +41,20 @@ async function auth(action){
   const password=$('authPassword').value;
   if(!sb){setMessage($('authMessage'),'Keine Online-Verbindung. Bitte später erneut versuchen.',true);return}
   if(!name||password.length<6){setMessage($('authMessage'),'Bitte Namen und ein Passwort mit mindestens 6 Zeichen eingeben.',true);return}
-  // Technische E-Mail aus dem Namen erzeugen (nur intern)
-  const email=name.toLowerCase().replace(/[^a-z0-9]/g,'')+'@example.com';
   setMessage($('authMessage'),'Bitte warten …');
-  let r;
-  if(action==='signup'){
-    r=await sb.auth.signUp({email,password,options:{data:{nickname:name}}});
-  }else{
-    r=await sb.auth.signInWithPassword({email,password});
+  try{
+    const fn=action==='signup'?'register_account':'login_account';
+    const {data,error}=await sb.rpc(fn,{p_nickname:name,p_password:password});
+    if(error)throw error;
+    if(data?.error){setMessage($('authMessage'),data.error,true);return}
+    session={user:{id:data.id}};
+    profile={id:data.id,nickname:data.nickname,role:'member',difficulty:0};
+    localStorage.setItem('challenge365-session',JSON.stringify({id:data.id,nickname:data.nickname}));
+    mode='online';
+    await loadOnline();
+  }catch(e){
+    setMessage($('authMessage'),e.message||'Anmeldung fehlgeschlagen',true);
   }
-  if(r.error){setMessage($('authMessage'),r.error.message,true);return}
-  if(action==='signup'&&!r.data.session){setMessage($('authMessage'),'Konto erstellt. Du kannst dich jetzt anmelden.');return}
-  session=r.data.session;
-  await loadOnline();
 }
 async function logout(){if(mode==='online'){await sb.auth.signOut()}profile=null;session=null;showAuth()}
 function makeDemoTicket(uid,day){if(tickets.some(t=>t.user_id===uid&&Number(t.day_num)===Number(day)))return;const user=profiles.find(p=>p.id===uid);tickets.push({id:'ticket-'+uid+'-'+day,user_id:uid,day_num:day,original_tier:Number(user?.difficulty)||0,task_id:null,assigned_tier:null,status:'open',created_at:new Date().toISOString()})}
