@@ -42,7 +42,7 @@ async function auth(action){
   if(!sb){setMessage($('authMessage'),'Keine Online-Verbindung. Bitte später erneut versuchen.',true);return}
   if(!name||password.length<6){setMessage($('authMessage'),'Bitte Namen und ein Passwort mit mindestens 6 Zeichen eingeben.',true);return}
   // Technische E-Mail aus dem Namen erzeugen (nur intern)
-  const email=name.toLowerCase().replace(/[^a-z0-9]/g,'')+'@365challenge.local';
+  const email=name.toLowerCase().replace(/[^a-z0-9]/g,'')+'@example.com';
   setMessage($('authMessage'),'Bitte warten …');
   let r;
   if(action==='signup'){
