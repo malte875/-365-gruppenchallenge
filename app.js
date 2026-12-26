@@ -36,7 +36,25 @@ async function connect(){if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY||!wi
 async function loadOnline(){const [p,e,t,k,s]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('daily_entries').select('*'),sb.from('penalty_tickets').select('*'),sb.from('penalty_tasks').select('*'),sb.from('app_settings').select('*').eq('id',1).single()]);for(const x of [p,e,t,k,s])if(x.error)throw x.error;profiles=p.data;entries=e.data;tickets=t.data;tasks=k.data;settings=s.data;profile=profiles.find(x=>x.id===session.user.id);if(!profile)throw new Error('Profil wurde nicht gefunden. Bitte neu registrieren.');await sb.rpc('finalize_missed_days');const [e2,t2]=await Promise.all([sb.from('daily_entries').select('*'),sb.from('penalty_tickets').select('*')]);if(!e2.error)entries=e2.data;if(!t2.error)tickets=t2.data;mode='online';subscribeRealtime();showApp()}
 function subscribeRealtime(){try{sb.channel('challenge-live').on('postgres_changes',{event:'*',schema:'public'},()=>refreshOnline()).subscribe()}catch{}}
 let refreshing=false;async function refreshOnline(){if(refreshing)return;refreshing=true;try{const [p,e,t,k,s]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('daily_entries').select('*'),sb.from('penalty_tickets').select('*'),sb.from('penalty_tasks').select('*'),sb.from('app_settings').select('*').eq('id',1).single()]);if(!p.error&&!e.error&&!t.error&&!k.error&&!s.error){profiles=p.data;entries=e.data;tickets=t.data;tasks=k.data;settings=s.data;profile=profiles.find(x=>x.id===session.user.id)||profile;renderAll()}}finally{refreshing=false}}
-async function auth(action){const email=$('authEmail').value.trim(),password=$('authPassword').value,name=$('authName').value.trim();if(!sb){setMessage($('authMessage'),'Für Online-Konten zuerst Supabase konfigurieren oder den Demo-Modus nutzen.',true);return}if(!email||password.length<6){setMessage($('authMessage'),'Bitte E-Mail und ein Passwort mit mindestens 6 Zeichen eingeben.',true);return}setMessage($('authMessage'),'Bitte warten …');let r;if(action==='signup')r=await sb.auth.signUp({email,password,options:{data:{nickname:name||email.split('@')[0]}}});else r=await sb.auth.signInWithPassword({email,password});if(r.error){setMessage($('authMessage'),r.error.message,true);return}if(action==='signup'&&!r.data.session){setMessage($('authMessage'),'Konto erstellt. Bestätige deine E-Mail und melde dich danach an.');return}session=r.data.session;await loadOnline()}
+async function auth(action){
+  const name=$('authName').value.trim();
+  const password=$('authPassword').value;
+  if(!sb){setMessage($('authMessage'),'Keine Online-Verbindung. Bitte später erneut versuchen.',true);return}
+  if(!name||password.length<6){setMessage($('authMessage'),'Bitte Namen und ein Passwort mit mindestens 6 Zeichen eingeben.',true);return}
+  // Technische E-Mail aus dem Namen erzeugen (nur intern)
+  const email=name.toLowerCase().replace(/[^a-z0-9]/g,'')+'@365challenge.local';
+  setMessage($('authMessage'),'Bitte warten …');
+  let r;
+  if(action==='signup'){
+    r=await sb.auth.signUp({email,password,options:{data:{nickname:name}}});
+  }else{
+    r=await sb.auth.signInWithPassword({email,password});
+  }
+  if(r.error){setMessage($('authMessage'),r.error.message,true);return}
+  if(action==='signup'&&!r.data.session){setMessage($('authMessage'),'Konto erstellt. Du kannst dich jetzt anmelden.');return}
+  session=r.data.session;
+  await loadOnline();
+}
 async function logout(){if(mode==='online'){await sb.auth.signOut()}profile=null;session=null;showAuth()}
 function makeDemoTicket(uid,day){if(tickets.some(t=>t.user_id===uid&&Number(t.day_num)===Number(day)))return;const user=profiles.find(p=>p.id===uid);tickets.push({id:'ticket-'+uid+'-'+day,user_id:uid,day_num:day,original_tier:Number(user?.difficulty)||0,task_id:null,assigned_tier:null,status:'open',created_at:new Date().toISOString()})}
 function finalizeDemo(){const n=currentDay();if(n<=1)return;for(const p of profiles){for(let d=1;d<=Math.min(365,n-1);d++){if(!entryFor(p.id,d)){entries.push({user_id:p.id,day_num:d,status:'missed',reps:0});makeDemoTicket(p.id,d)}}}demo.entries=entries;demo.tickets=tickets;saveDemo()}
