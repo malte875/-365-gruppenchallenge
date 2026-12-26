@@ -7,7 +7,7 @@ const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.get
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const startDate=()=>new Date((settings.start_date||'2027-01-01')+'T00:00:00');
 const currentDay=()=>Math.floor((new Date(new Date().toDateString())-startDate())/86400000)+1;
-const activeDay=()=>Math.max(1,Math.min(365,currentDay()));
+const activeDay=()=>Math.max(1,Math.min(365,currentDay())
 const tierName=t=>tierNames[Math.max(0,Math.min(3,Number(t)||0))];
 const entryFor=(uid,day)=>entries.find(e=>e.user_id===uid&&Number(e.day_num)===Number(day));
 const tasksById=id=>tasks.find(t=>Number(t.id)===Number(id));
@@ -32,8 +32,46 @@ function startLocal(){
 
 function showAuth(msg=''){ $('authScreen').hidden=false;$('app').hidden=true;if(msg)setMessage($('authMessage'),msg,true)}
 function showApp(){ $('authScreen').hidden=true;$('app').hidden=false;$('connectionBadge').textContent=modeLabel();$('connectionBadge').classList.toggle('online',mode==='online');$('userLabel').textContent=profile?.nickname||'';$('demoNotice').hidden=mode==='online';document.querySelectorAll('.admin-only').forEach(x=>x.hidden=profile?.role!=='admin');document.querySelectorAll('[data-tab="admin"]').forEach(x=>x.hidden=profile?.role!=='admin');renderAll();}
-async function connect(){if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY||!window.supabase)return;sb=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_ANON_KEY);const {data,error}=await sb.auth.getSession();if(error)throw error;session=data.session;if(session)await loadOnline();}
-async function loadOnline(){const [p,e,t,k,s]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('daily_entries').select('*'),sb.from('penalty_tickets').select('*'),sb.from('penalty_tasks').select('*'),sb.from('app_settings').select('*').eq('id',1).single()]);for(const x of [p,e,t,k,s])if(x.error)throw x.error;profiles=p.data;entries=e.data;tickets=t.data;tasks=k.data;settings=s.data;profile=profiles.find(x=>x.id===session.user.id);if(!profile)throw new Error('Profil wurde nicht gefunden. Bitte neu registrieren.');await sb.rpc('finalize_missed_days');const [e2,t2]=await Promise.all([sb.from('daily_entries').select('*'),sb.from('penalty_tickets').select('*')]);if(!e2.error)entries=e2.data;if(!t2.error)tickets=t2.data;mode='online';subscribeRealtime();showApp()}
+async function connect(){
+  if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY||!window.supabase)return;
+  sb=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_ANON_KEY);
+  // Gespeicherte Session prüfen
+  try{
+    const saved=JSON.parse(localStorage.getItem('challenge365-session')||'null');
+    if(saved?.id){
+      session={user:{id:saved.id}};
+      profile={id:saved.id,nickname:saved.nickname,role:'member',difficulty:0};
+      await loadOnline();
+    }
+  }catch(e){}
+}
+async function loadOnline(){
+  const [p,e,t,k,s]=await Promise.all([
+    sb.from('profiles').select('*').order('created_at'),
+    sb.from('daily_entries').select('*'),
+    sb.from('penalty_tickets').select('*'),
+    sb.from('penalty_tasks').select('*'),
+    sb.from('app_settings').select('*').eq('id',1).single()
+  ]);
+  for(const x of [p,e,t,k,s]) if(x.error) throw x.error;
+  profiles=p.data||[];
+  entries=e.data||[];
+  tickets=t.data||[];
+  tasks=k.data||[];
+  settings=s.data||{start_date:'2027-01-01'};
+  profile=profiles.find(x=>x.id===session.user.id)||profile;
+  if(!profile) throw new Error('Profil wurde nicht gefunden. Bitte neu registrieren.');
+  try{ await sb.rpc('finalize_missed_days'); }catch(e){}
+  const [e2,t2]=await Promise.all([
+    sb.from('daily_entries').select('*'),
+    sb.from('penalty_tickets').select('*')
+  ]);
+  if(!e2.error) entries=e2.data;
+  if(!t2.error) tickets=t2.data;
+  mode='online';
+  subscribeRealtime();
+  showApp();
+}
 function subscribeRealtime(){try{sb.channel('challenge-live').on('postgres_changes',{event:'*',schema:'public'},()=>refreshOnline()).subscribe()}catch{}}
 let refreshing=false;async function refreshOnline(){if(refreshing)return;refreshing=true;try{const [p,e,t,k,s]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('daily_entries').select('*'),sb.from('penalty_tickets').select('*'),sb.from('penalty_tasks').select('*'),sb.from('app_settings').select('*').eq('id',1).single()]);if(!p.error&&!e.error&&!t.error&&!k.error&&!s.error){profiles=p.data;entries=e.data;tickets=t.data;tasks=k.data;settings=s.data;profile=profiles.find(x=>x.id===session.user.id)||profile;renderAll()}}finally{refreshing=false}}
 async function auth(action){
