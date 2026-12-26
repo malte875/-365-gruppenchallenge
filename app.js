@@ -94,7 +94,13 @@ async function auth(action){
     setMessage($('authMessage'),e.message||'Anmeldung fehlgeschlagen',true);
   }
 }
-async function logout(){if(mode==='online'){await sb.auth.signOut()}profile=null;session=null;showAuth()}
+async function logout(){
+  localStorage.removeItem('challenge365-session');
+  profile=null;
+  session=null;
+  mode='demo';
+  showAuth();
+}
 function makeDemoTicket(uid,day){if(tickets.some(t=>t.user_id===uid&&Number(t.day_num)===Number(day)))return;const user=profiles.find(p=>p.id===uid);tickets.push({id:'ticket-'+uid+'-'+day,user_id:uid,day_num:day,original_tier:Number(user?.difficulty)||0,task_id:null,assigned_tier:null,status:'open',created_at:new Date().toISOString()})}
 function finalizeDemo(){const n=currentDay();if(n<=1)return;for(const p of profiles){for(let d=1;d<=Math.min(365,n-1);d++){if(!entryFor(p.id,d)){entries.push({user_id:p.id,day_num:d,status:'missed',reps:0});makeDemoTicket(p.id,d)}}}demo.entries=entries;demo.tickets=tickets;saveDemo()}
 function streak(uid){let s=0;for(let d=activeDay();d>=1;d--){const e=entryFor(uid,d);if(e?.status==='done')s++;else if(e?.status==='rest')continue;else break}return s}
